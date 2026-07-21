@@ -71,7 +71,7 @@ jobs:
 
       # Combined step: builds once and pushes directly to both registries
       - name: Build & Push Images
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: ./${{ matrix.dockerfile }}

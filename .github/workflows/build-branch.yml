@@ -104,7 +104,7 @@ jobs:
 
       # Combined build: builds once and pushes to both registries at the same time
       - name: Build & Push Images
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: ./${{ matrix.dockerfile }}
