@@ -1,0 +1,133 @@
+---
+layout: default
+title: "FAQ"
+nav_order: 5
+description: "Solve common Hytale server container issues — authentication loops, Linux permission errors, updates, in-game commands, and timezone fixes."
+---
+
+<h1>Frequently Asked Questions</h1>
+
+<p>
+  Find solutions to common issues encountered when setting up or managing your
+  Hytale server.
+</p>
+
+<hr />
+
+<h2>Hytale server installation issues</h2>
+<details>
+  <summary>
+    <h4 style="display: inline-block">
+      Server requires re-authentication after every restart
+    </h4>
+  </summary>
+  <p>
+    This happens because the container does not have access to a persistent host machine ID. Without it, the server generates a new identity on each restart.
+  </p>
+
+  <p><strong>Docker run:</strong></p>
+  <pre><code>-v "/etc/machine-id:/etc/machine-id:ro"</code></pre>
+
+  <p><strong>Docker Compose:</strong></p>
+  <pre><code>volumes:
+  - /etc/machine-id:/etc/machine-id:ro</code></pre>
+
+  <p><strong>WSL2, Unraid, Raspberry Pi:</strong> The host's machine-id may not persist reliably. Create a local file instead:</p>
+  <pre><code>volumes:
+  - ./machine-id:/etc/machine-id:ro</code></pre>
+  <p>Generate it once with: <code>cat /etc/machine-id > ./machine-id</code> (Linux) or <code>[guid]::NewGuid().ToString("N") | Out-File -Encoding ascii -NoNewline .\machine-id</code> (PowerShell).</p>
+</details>
+
+<details>
+  <summary>
+    <h4 style="display: inline-block">Linux Permission Errors</h4>
+  </summary>
+  <p>
+    If the container crashes or logs file access errors, this is usually a
+    volume permission issue.
+  </p>
+
+  <pre><code>sudo chown -R 1000:1000 data</code></pre>
+</details>
+
+<hr />
+
+<h2>Hytale server Downloads & Updates</h2>
+
+<details>
+  <summary>
+    <h4 style="display: inline-block">
+      How can I update the Hytale server to the latest version?
+    </h4>
+  </summary>
+
+  <blockquote class="warning">
+    <p>
+      Create a backup of your server files before performing an update to
+      prevent data loss.
+    </p>
+  </blockquote>
+
+  <ol>
+    <li>
+      <p>
+        Run the following command to access the terminal inside your container:
+      </p>
+      <pre><code>docker exec -it hytale-server /bin/sh</code></pre>
+    </li>
+
+    <li>
+      <p>Run the <code>hytale-downloader</code> CLI tool:</p>
+      <pre><code>hytale-downloader</code></pre>
+    </li>
+
+    <li>
+      <p>
+        Restart the Docker container. The script will automatically install the
+        new files.
+      </p>
+    </li>
+  </ol>
+</details>
+
+<details>
+  <summary>
+    <h4 style="display: inline-block">
+      How can I download the "pre-release" server version?
+    </h4>
+  </summary>
+
+  <p>
+    You can download the "pre-release" patchline by using the following flag in your docker container:
+  </p>
+
+  <pre><code>HYTALE_PATCHLINE: "pre-release"</code></pre>
+
+  <p>You can also run the update through the server if you follow the instructions on [this]({% link documentation/hytale.md %}) page.</p>
+</details>
+
+<hr />
+
+<h2>Hytale server usage</h2>
+
+<details>
+  <summary>
+    <h4 style="display: inline-block">
+      How can I give myself permissions in-game?
+    </h4>
+  </summary>
+
+  <div class="note">
+    <p>
+      Enable interactive mode by setting <code>tty: true</code> and
+      <code>stdin_open: true</code> in your Docker Compose file, or use
+      <code>docker run -it</code>.
+    </p>
+  </div>
+
+  <pre><code>docker attach CONTAINER_NAME</code></pre>
+
+  <p>Once attached, run:</p>
+
+  <pre><code>/op add USERNAME</code></pre>
+</details>
